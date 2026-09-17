@@ -4,7 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "run": "tauri dev",
+    "build": "tauri build",
+    "build-esbuild": "esbuild src/main.js --minify --outfile=src/main.min.js && tauri build",
+    "documentation": "cd src-tauri && cargo doc --open"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2"

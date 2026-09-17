@@ -1,39 +1,100 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="stylesheet" href="styles.css" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tauri App</title>
-    <script type="module" src="/main.js" defer></script>
-  </head>
+    <head>
+        <meta charset="UTF-8">
+        <link rel="stylesheet" href="index.css"/>
+        <meta http-equiv="Content-Security-Policy"
+              content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://rozvrh.fjfi.cvut.cz; connect-src 'self' https://api.example.com https://rozvrh.fjfi.cvut.cz;">
 
-  <body>
-    <main class="container">
-      <h1>Welcome to Tauri</h1>
 
-      <div class="row">
-        <a href="https://tauri.app" target="_blank">
-          <img src="/assets/tauri.svg" class="logo tauri" alt="Tauri logo" />
-        </a>
-        <a
-          href="https://developer.mozilla.org/en-US/docs/Web/JavaScript"
-          target="_blank"
-        >
-          <img
-            src="/assets/javascript.svg"
-            class="logo vanilla"
-            alt="JavaScript logo"
-          />
-        </a>
-      </div>
-      <p>Click on the Tauri logo to learn more about the framework</p>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <script type="module" src="/main.js" defer></script>
+    </head>
+    <body>
+        <header><h1>Tvoření rozvrhu</h1></header>
+        <main>
+            <!--
+            <aside>
+                <section id="input-section">
+                    <h3>Data Input</h3>
+                    <textarea id="json-input" placeholder="Paste JSON..."></textarea>
+                    <input type="file" id="file-input" accept=".json">
+                </section>
+            </aside>
+            -->
+            <section id="content-area">
+                <h3>Náhled rozvhu</h3>
+                <div id="image-gallery">
+                    <div class="image-wrapper">
+                        <p class="image-label">Template pro rozvrh</p>
+                        <div class="canvas-container" id="TEMPLATE_PRO_ROZVRHe">
+                            <img id="display-image" src="/assets/rozvrh_temp.png" alt="Default">
+                            <!-- <div id="highlight-rect" class="overlay-rect"></div> -->
+                        </div>
+                    </div>
+                </div>
+                <div id="button-scroll-list" class="scroll-container"></div>
+            </section>
 
-      <form class="row" id="greet-form">
-        <input id="greet-input" placeholder="Enter a name..." />
-        <button type="submit">Greet</button>
-      </form>
-      <p id="greet-msg"></p>
-    </main>
-  </body>
+            <div class="main-wrapper">
+                <section id="form-section">
+                    <h3>Zápis nového předmětu</h3>
+                    <form id="reservation-form">
+                        <label for="name">Zkratka předmětu:</label>
+                        <input type="text" id="name" name="name" required>
+
+                        <label for="room">Místnost:</label>
+                        <input type="text" id="room" name="room" required>
+
+                        <label for="teacher">Vyučující:</label>
+                        <input type="text" id="teacher" name="teacher" required>
+
+                        <label for="katedra">Katedra:</label>
+                        <select id="katedra" name="katedra">
+                            <option value="KM">KM</option>
+                            <option value="KF">KF</option>
+                            <option value="KSI">KSI</option>
+                            <option value="KCH">KCH</option>
+                            <option value="KVHJ">KVHJ</option>
+                            <option value="KLFF">KLFF</option>
+                            <option value="KIPL">KIPL</option>
+                            <option value="KDAIZ">KDAIZ</option>
+                            <option value="KJR">KJR</option>
+
+                            <option value="any">any</option>
+                        </select>
+
+                        <label for="day">Den:</label>
+                        <select id="day" name="day">
+                            <option value="monday">Pondělí</option>
+                            <option value="tuesday">Úterý</option>
+                            <option value="wednesday">Středa</option>
+                            <option value="thursday">Čtvrtek</option>
+                            <option value="friday">Pátek</option>
+                        </select>
+
+                        <label>Začátek:</label>
+                        <select id="timeStart" name="timeStart">
+                        </select>
+
+                        <label>Konec:</label>
+                        <select id="timeEnd" name="timeEnd">
+                        </select>
+
+                        <p id="time-error" style="color: red; display: none; font-weight: bold;">
+                            vro špatný časový rozmezí, nemůže něco začít pozdějí než to skončí type shi
+                        </p>
+
+                        <button type="submit" id="submit-btn" disabled>Zapsat</button>
+                    </form>
+                </section>
+                <section class="json-display">
+                    <h3>Aktuální data (JSON):</h3>
+                    <pre id="json-output">{}</pre>
+                    <button id="download-json">Stáhnout JSON</button>
+                    <button id="download-rozvrh">Stáhnout rozvhr template</button>
+                </section>
+            </div>
+        </main>
+    </body>
 </html>
