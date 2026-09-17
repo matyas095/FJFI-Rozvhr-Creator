@@ -18,11 +18,30 @@
     ],
     "security": {
       "csp": {
-        "default-src": ["'self'"],
-        "script-src": ["'self'", "'unsafe-eval'", "https://cdnjs.cloudflare.com"],
-        "style-src": ["'self'", "'unsafe-inline'"],
-        "img-src": ["'self'", "data:", "https://rozvrh.fjfi.cvut.cz"],
-        "connect-src": ["'self'", "ipc:", "http://ipc.localhost", "https://api.example.com", "https://rozvrh.fjfi.cvut.cz"]
+        "default-src": [
+          "'self'"
+        ],
+        "script-src": [
+          "'self'",
+          "'unsafe-eval'",
+          "https://cdnjs.cloudflare.com"
+        ],
+        "style-src": [
+          "'self'",
+          "'unsafe-inline'"
+        ],
+        "img-src": [
+          "'self'",
+          "data:",
+          "https://rozvrh.fjfi.cvut.cz"
+        ],
+        "connect-src": [
+          "'self'",
+          "ipc:",
+          "http://ipc.localhost",
+          "https://api.example.com",
+          "https://rozvrh.fjfi.cvut.cz"
+        ]
       }
     }
   },

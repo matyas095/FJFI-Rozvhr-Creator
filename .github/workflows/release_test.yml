@@ -43,7 +43,8 @@ jobs:
             libtesseract-dev \
             libleptonica-dev \
             tesseract-ocr-eng \
-            libpipewire-0.3-dev
+            libpipewire-0.3-dev \
+            libgbm-dev
 
       - name: Install macOS system dependencies (Tesseract)
         if: matrix.platform == 'macos-latest'
