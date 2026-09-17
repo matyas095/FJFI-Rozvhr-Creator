@@ -344,9 +344,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!container) return;
 
         const dataUrl = await toPng(container, {
-            quality: 0.95,          // Image compression quality (0 to 1)
-            backgroundColor: '#ffffff', // Always set an explicit background color (otherwise transparent parts might render black)
-            pixelRatio: 2           // Increases resolution (2x) for ultra-crisp text and sharp grid lines on high-DPI displays
+            quality: 1,
+            backgroundColor: '#ffffff',
+            pixelRatio: 2
         });
 
         await invoke('save_base64_image', {
