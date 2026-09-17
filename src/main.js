@@ -1,4 +1,5 @@
 import { toPng } from 'html-to-image';
+import { toSvg } from 'html-to-image';
 
 // ===== SAFETY CHECK
 const invoke = (...args) => window.__TAURI__.core.invoke(...args);
@@ -316,6 +317,26 @@ document.addEventListener('DOMContentLoaded', () => {
         a.download = 'rozvrh_table.json';
         a.click();
     });
+
+    async function saveDivAsSvg(divId, filename = "fjfi_rozvrh.svg") {
+        const container = document.getElementById('schedule-container');
+        if (!container) return;
+
+        try {
+            const dataUrl = await toSvg(container);
+
+            const invoke = window.__TAURI__?.core?.invoke;
+            if (invoke) {
+                await invoke('save_vector_image', {
+                    dataUrl: dataUrl,
+                    filename: filename
+                });
+                console.log("Vector schedule saved successfully!");
+            }
+        } catch (error) {
+            console.error("Failed to export vector image:", error);
+        };
+    };
 
     async function saveDivAsPng(divId, filename = 'fjfi_rozvrh.png') {
         const invoke = window.__TAURI__?.core?.invoke;

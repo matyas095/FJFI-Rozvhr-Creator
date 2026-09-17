@@ -6,6 +6,7 @@
   "scripts": {
     "tauri": "tauri",
     "dev": "vite",
+    "run": "tauri dev",
     "build": "vite build",
     "package": "tauri build",
     "build-esbuild": "esbuild src/main.js --minify --outfile=src/main.min.js && tauri build",

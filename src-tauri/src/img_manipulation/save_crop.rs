@@ -13,14 +13,18 @@ pub struct Bounds {
 pub fn save_native_crop(bounds: Bounds) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
-        // Windows-specific capture logic (xcap works great here out of the box)
-        windows_save_crop(bounds)
+        return windows_save_crop(bounds);
     }
 
     #[cfg(target_os = "linux")]
     {
-        // Linux-specific capture logic (can check session or use fallback)
-        linux_save_crop(bounds)
+        return linux_save_crop(bounds);
+    }
+
+    // Fallback if compiled on macOS or unsupported OS
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
+    {
+        Err("Unsupported operating system for native crop".into())
     }
 }
 

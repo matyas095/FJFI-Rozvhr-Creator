@@ -34,6 +34,7 @@ pub fn run() {
             img_manipulation::image::scan_and_capture_region,
             img_manipulation::save_base64_image::save_base64_image,
             img_manipulation::save_crop::save_native_crop,
+            img_manipulation::save_vector_image::save_vector_image,
 
 
 
