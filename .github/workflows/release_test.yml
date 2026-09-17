@@ -5,6 +5,9 @@ on:
     tags:
       - 'v*' # Triggers when you push a tag like v1.0.0
 
+permissions:
+  contents: write
+
 jobs:
   build-release:
     strategy:
@@ -39,12 +42,22 @@ jobs:
             patchelf \
             libtesseract-dev \
             libleptonica-dev \
-            tesseract-ocr-eng
+            tesseract-ocr-eng \
+            libpipewire-0.3-dev
 
       - name: Install macOS system dependencies (Tesseract)
         if: matrix.platform == 'macos-latest'
         run: |
           brew install tesseract leptonica
+
+      - name: Setup vcpkg and Tesseract for Windows
+        if: matrix.platform == 'windows-latest'
+        run: |
+          vcpkg install tesseract:x64-windows leptonica:x64-windows
+          vcpkg integrate install
+        shell: pwsh
+        env:
+          VCPKG_ROOT: ${{ runner.tool_cache }}/vcpkg
 
       - name: Install frontend dependencies
         run: npm install
