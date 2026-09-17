@@ -4,7 +4,10 @@
   "version": "0.1.0",
   "identifier": "com.matyas095.rozvrh-creator",
   "build": {
-    "frontendDist": "../src"
+    "frontendDist": "../dist",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://localhost:1420"
   },
   "app": {
     "withGlobalTauri": true,

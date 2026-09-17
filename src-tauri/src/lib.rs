@@ -1,3 +1,4 @@
+#[cfg(debug_assertions)]
 use tauri::Manager;
 
 pub mod img_manipulation;
@@ -21,11 +22,17 @@ pub fn run() {
                 let window = app.get_webview_window("main").unwrap();
                 window.open_devtools();
             }
+
+            // Silence the unused variable warning in release builds
+            #[cfg(not(debug_assertions))]
+            let _ = app;
+
             Ok(())
         })
 
         .invoke_handler(tauri::generate_handler![
             img_manipulation::image::scan_and_capture_region,
+            img_manipulation::save_base64_image::save_base64_image,
             img_manipulation::save_crop::save_native_crop,
 
 

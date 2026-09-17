@@ -5,15 +5,17 @@
   "type": "module",
   "scripts": {
     "tauri": "tauri",
-    "run": "tauri dev",
-    "build": "tauri build",
+    "dev": "vite",
+    "build": "vite build",
+    "package": "tauri build",
     "build-esbuild": "esbuild src/main.js --minify --outfile=src/main.min.js && tauri build",
     "documentation": "cd src-tauri && cargo doc --open"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2"
+    "@tauri-apps/cli": "^2",
+    "vite": "^8.3.0"
   },
   "dependencies": {
-    "html2canvas": "^1.4.1"
+    "html-to-image": "^1.11.13"
   }
 }

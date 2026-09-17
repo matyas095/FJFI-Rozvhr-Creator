@@ -24,13 +24,11 @@ pub async fn scan_and_capture_region(x: u32, y: u32, width: u32, height: u32) ->
     for (_px, _py, pixel) in sub_img.pixels() {
         let Rgba([r, g, b, _a]) = pixel;
 
-        // Example Condition: looking for a specific color threshold (e.g., bright red)
         if r > 200 && g < 50 && b < 50 {
             matching_pixels += 1;
         }
     }
 
-    // If more than 10 pixels match your condition, trigger the "copy/save" action
     if matching_pixels > 10 {
         target_detected = true;
 

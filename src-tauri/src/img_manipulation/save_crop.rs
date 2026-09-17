@@ -1,5 +1,4 @@
 use image::ImageFormat;
-use screenshots::Screen;
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -12,19 +11,50 @@ pub struct Bounds {
 
 #[tauri::command]
 pub fn save_native_crop(bounds: Bounds) -> Result<(), String> {
-    let screens = Screen::all().map_err(|e| format!("Failed to get screens: {}", e))?;
-    let screen = screens.first().ok_or("No screen found")?;
+    #[cfg(target_os = "windows")]
+    {
+        // Windows-specific capture logic (xcap works great here out of the box)
+        windows_save_crop(bounds)
+    }
 
-    let image = screen.capture().map_err(|e| format!("Failed to capture screen: {}", e))?;
+    #[cfg(target_os = "linux")]
+    {
+        // Linux-specific capture logic (can check session or use fallback)
+        linux_save_crop(bounds)
+    }
+}
 
-    let width = image.width();
-    let height = image.height();
-    let raw_pixels = image.into_raw();
+// --- Windows Implementation ---
+#[cfg(target_os = "windows")]
+fn windows_save_crop(bounds: Bounds) -> Result<(), String> {
+    let monitors = xcap::Monitor::all().map_err(|e| format!("Failed to get monitors: {}", e))?;
+    let monitor = monitors.first().ok_or("No monitor found")?;
+    let image_buffer = monitor.capture_image().map_err(|e| format!("Capture failed: {}", e))?;
 
-    let img_buffer = image::RgbaImage::from_raw(width, height, raw_pixels)
-        .ok_or("Failed to create image buffer from screen capture")?;
-    let dynamic_img = image::DynamicImage::ImageRgba8(img_buffer);
+    let dynamic_img = image::DynamicImage::ImageRgba8(image_buffer);
+    process_and_save(dynamic_img, bounds)
+}
 
+// --- Linux Implementation ---
+#[cfg(target_os = "linux")]
+fn linux_save_crop(bounds: Bounds) -> Result<(), String> {
+    // If you are on Linux, you can try xcap, or fallback to another method,
+    // or return a friendly message if Wayland screencopy isn't supported.
+    let monitors = xcap::Monitor::all().map_err(|e| {
+        format!("Failed to get monitors. Note: Linux Wayland sessions require wlroots/wlr-screencopy protocol: {}", e)
+    })?;
+
+    let monitor = monitors.first().ok_or("No monitor found")?;
+    let image_buffer = monitor.capture_image().map_err(|e| {
+        format!("Failed to capture screen. If using Wayland GNOME, try running with GDK_BACKEND=x11: {}", e)
+    })?;
+
+    let dynamic_img = image::DynamicImage::ImageRgba8(image_buffer);
+    process_and_save(dynamic_img, bounds)
+}
+
+// --- Shared Helper for Saving ---
+fn process_and_save(dynamic_img: image::DynamicImage, bounds: Bounds) -> Result<(), String> {
     let img_width = dynamic_img.width();
     let img_height = dynamic_img.height();
 
@@ -32,6 +62,10 @@ pub fn save_native_crop(bounds: Bounds) -> Result<(), String> {
     let y = bounds.y.min(img_height);
     let w = bounds.width.min(img_width - x);
     let h = bounds.height.min(img_height - y);
+
+    if w == 0 || h == 0 {
+        return Err("Invalid crop dimensions".into());
+    }
 
     let cropped = dynamic_img.crop_imm(x, y, w, h);
 
@@ -42,7 +76,8 @@ pub fn save_native_crop(bounds: Bounds) -> Result<(), String> {
         .save_file()
         .ok_or("File dialog cancelled")?;
 
-    cropped.save_with_format(&path, ImageFormat::Png)
+    cropped
+        .save_with_format(&path, ImageFormat::Png)
         .map_err(|e| format!("Failed to save cropped image: {}", e))?;
 
     Ok(())

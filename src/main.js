@@ -1,3 +1,5 @@
+import { toPng } from 'html-to-image';
+
 // ===== SAFETY CHECK
 const invoke = (...args) => window.__TAURI__.core.invoke(...args);
 /*
@@ -264,9 +266,6 @@ document.addEventListener('DOMContentLoaded', () => {
         updateLayout();
     }
 
-    const startTimeSelect = document.getElementById('timeStart');
-    const endTimeSelect = document.getElementById('timeEnd');
-
     function populateTimes() {
         for (let i = 8; i <= 20; i++) {
             const timeStr = `${i.toString().padStart(2, '0')}:00`;
@@ -323,6 +322,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById(divId);
         if (!container) return;
 
+        const dataUrl = await toPng(container, {
+            quality: 0.95,          // Image compression quality (0 to 1)
+            backgroundColor: '#ffffff', // Always set an explicit background color (otherwise transparent parts might render black)
+            pixelRatio: 2           // Increases resolution (2x) for ultra-crisp text and sharp grid lines on high-DPI displays
+        });
+
+        await invoke('save_base64_image', {
+            dataUrl: dataUrl,
+            filename: 'rozvrh.png',
+        });
+
+        /*
         const tauriWindow = window.__TAURI__.window;
         const win = tauriWindow.getCurrentWindow();
 
@@ -330,6 +341,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const scaleFactor = await win.scaleFactor();
         const innerPos = await win.innerPosition();
 
+        const bounds = {
+            x: Math.max(0, Math.round(innerPos.x + (rect.left * scaleFactor))),
+            y: Math.max(0, Math.round(innerPos.y + (rect.top * scaleFactor))),
+            width: Math.max(1, Math.round(rect.width * scaleFactor)),
+            height: Math.max(1, Math.round(rect.height * scaleFactor))
+        };
+
+        /*
         const bounds = {
             x: Math.round(innerPos.x + (rect.left * scaleFactor)),
             y: Math.round(innerPos.y + (rect.top * scaleFactor)),
@@ -343,6 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             console.error("Failed to capture screenshot:", error);
         }
+        */
     }
 
     document.getElementById('download-rozvrh').addEventListener('click', () => {
