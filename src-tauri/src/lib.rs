@@ -1,3 +1,5 @@
+use tauri::Manager;
+
 pub mod img_manipulation;
 pub mod rozvrh;
 
@@ -13,6 +15,14 @@ pub struct AppState {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            #[cfg(debug_assertions)]
+            {
+                let window = app.get_webview_window("main").unwrap();
+                window.open_devtools();
+            }
+            Ok(())
+        })
 
         .invoke_handler(tauri::generate_handler![
             img_manipulation::image::scan_and_capture_region,

@@ -2,12 +2,6 @@ const { invoke } = window.__TAURI__.core;
 
 // renderer.js
 
-// DOM Elements
-const fileInput = document.getElementById('file-input');
-const displayImage = document.getElementById('display-image');
-const gallery = document.getElementById('image-gallery');
-const buttonList = document.getElementById('button-scroll-list');
-
 // Consts
 const katedraColors = {
     "any": {
@@ -53,6 +47,33 @@ const katedraColors = {
     }
 };
 
+document.addEventListener('DOMContentLoaded', () => {
+    const fileInput = document.getElementById('file-input');
+
+    if (fileInput) {
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    const data = JSON.parse(event.target.result);
+                    isValidJSON(data);
+                    const vals = Object.values(data);
+                    for (const entry of vals) {
+                        createNewEntry(entry);
+                    }
+                } catch(err) {
+                    if (err instanceof TypeError) return alert(err.message);
+                    console.error("Invalid JSON file");
+                };
+            };
+            reader.readAsText(file);
+        });
+    };
+});
+
 // Data Objects
 const rozvrhData = {}
 
@@ -69,23 +90,27 @@ jsonInput.addEventListener('input', (e) => {
         processData(data);
     } catch(err) { /* Silent fail during typing  }
 });
+*/
 
-fileInput.addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+function isValidJSON(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new TypeError("Not an Object or null");
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-        try {
-            const data = JSON.parse(event.target.result);
-            processData(data);
-        } catch(err) {
-            console.error("Invalid JSON file");
+    const keys = Object.keys(data);
+
+    if (keys.length === 0) throw new TypeError("Empty");
+
+    const requiredFields = ['day', 'katedra', 'name', 'room', 'teacher', 'timeEnd', 'timeStart'];
+
+    for (const key of keys) {
+        const item = data[key];
+
+        if (!item || typeof item !== 'object' || Array.isArray(item)) throw new TypeError("Element of JSON Entry - Not an Object or null");
+
+        for (const field of requiredFields) {
+            if (!(field in item) || item[field] === null || item[field] === undefined) throw new TypeError(`Field '${key}' in JSON Entry is missing!`)
         };
     };
-    reader.readAsText(file);
-});
-*/
+};
 
 const startingPos = [118, 59];
 const endingPos = [168, 109]; // UNITAR BOX
@@ -175,10 +200,7 @@ const updateLayout = () => {
     updateJsonOutput(rozvrhData);
 };
 
-document.getElementById('reservation-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const data = Object.fromEntries(formData.entries());
+function createNewEntry(data) {
     const idFormat = `${data.day}-${data["timeStart"]}-${data["timeEnd"]}_${data.name}`;
 
     if (document.querySelector(`#${idFormat}`)) {
@@ -213,10 +235,17 @@ document.getElementById('reservation-form').addEventListener('submit', (e) => {
     `;
 
     rozvrhData[idFormat] = data;
-    console.log(rozvrhData[idFormat]);
 
     document.querySelector('.canvas-container').appendChild(rect);
     updateLayout();
+}
+
+document.getElementById('reservation-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+
+    createNewEntry(data);
 });
 
 const startTimeSelect = document.getElementById('timeStart');
@@ -261,15 +290,6 @@ function mapTimeToValue(hour) {
     // 8:00 -> 1, 9:00 -> 2, ..., 20:00 -> 13
     return hour - 8;
 };
-
-displayImage.addEventListener('click', (event) => {
-    const rect = event.target.getBoundingClientRect();
-
-    const x = Math.round(event.clientX - rect.left - 3);
-    const y = Math.round(event.clientY - rect.top - 3);
-
-    console.log(`GIMP-aligned coordinates: X: ${x}, Y: ${y}`);
-});
 
 function updateJsonOutput(data) {
     document.getElementById('json-output').textContent = JSON.stringify(data, null, 2);
