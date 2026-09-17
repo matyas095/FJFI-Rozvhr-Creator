@@ -1,6 +1,15 @@
-const { invoke } = window.__TAURI__.core;
+// ===== SAFETY CHECK
+const invoke = (...args) => window.__TAURI__.core.invoke(...args);
+/*
+async function waitForTauri() {
+    while (!window.__TAURI__?.core?.invoke) {
+        await new Promise(resolve => setTimeout(resolve, 10));
+    }
+}
 
-// renderer.js
+await waitForTauri();
+*/
+// ====================================================
 
 // Consts
 const katedraColors = {
@@ -49,7 +58,23 @@ const katedraColors = {
 
 document.addEventListener('DOMContentLoaded', () => {
     const fileInput = document.getElementById('file-input');
+    const reservationForm = document.getElementById('reservation-form');
 
+    const startTimeSelect = document.getElementById('timeStart');
+    const endTimeSelect = document.getElementById('timeEnd');
+
+    startTimeSelect.addEventListener('change', validateTime);
+    endTimeSelect.addEventListener('change', validateTime);
+
+    if(reservationForm) {
+        reservationForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            createNewEntry(data);
+        });
+    };
     if (fileInput) {
         fileInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
@@ -72,265 +97,256 @@ document.addEventListener('DOMContentLoaded', () => {
             reader.readAsText(file);
         });
     };
-});
 
-// Data Objects
-const rozvrhData = {}
+    // Data Objects
+    const rozvrhData = {}
 
-for (let key in katedraColors) {
-    if (katedraColors.hasOwnProperty(key)) {
-        katedraColors[key].background = `${katedraColors[key].background}BF`;
-    };
-};
-
-/*
-jsonInput.addEventListener('input', (e) => {
-    try {
-        const data = JSON.parse(e.target.value);
-        processData(data);
-    } catch(err) { /* Silent fail during typing  }
-});
-*/
-
-function isValidJSON(data) {
-    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new TypeError("Not an Object or null");
-
-    const keys = Object.keys(data);
-
-    if (keys.length === 0) throw new TypeError("Empty");
-
-    const requiredFields = ['day', 'katedra', 'name', 'room', 'teacher', 'timeEnd', 'timeStart'];
-
-    for (const key of keys) {
-        const item = data[key];
-
-        if (!item || typeof item !== 'object' || Array.isArray(item)) throw new TypeError("Element of JSON Entry - Not an Object or null");
-
-        for (const field of requiredFields) {
-            if (!(field in item) || item[field] === null || item[field] === undefined) throw new TypeError(`Field '${key}' in JSON Entry is missing!`)
+    for (let key in katedraColors) {
+        if (katedraColors.hasOwnProperty(key)) {
+            katedraColors[key].background = `${katedraColors[key].background}BF`;
         };
     };
-};
 
-const startingPos = [118, 59];
-const endingPos = [168, 109]; // UNITAR BOX
-
-/**
- * Maps day and time to pixel coordinates
- * @param {string} day - 'monday', 'tuesday', etc.
- * @param {number} startHour - 8, 9, 10...
- * @param durationHours
- * @returns {object} {x, y, w, h}
- */
-function getCoords(day, startHour, durationHours) {
-    const dayMap = { 'monday': 0, 'tuesday': 1, 'wednesday': 2, 'thursday': 3, 'friday': 4 };
-
-    const borderOffset = 0;
-
-    const startX = 114 + borderOffset;
-    const startY = 57 + borderOffset;
-
-    const cellWidth = 50;
-    const rowHeight = 50;
-
-    return {
-        x: startX + (startHour * cellWidth),
-        y: startY + (dayMap[day] * rowHeight),
-        w: durationHours * cellWidth,
-        h: rowHeight
-    };
-};
-
-const updateLayout = () => {
-    const container = document.querySelector('.canvas-container');
-    const rects = Array.from(container.querySelectorAll('.overlay-rect'));
-    const stacks = [];
-
-    rects.forEach(r => {
-        const start = parseInt(r.dataset.start);
-        const end = parseInt(r.dataset.end);
-        const day = r.dataset.day;
-
-        let placed = false;
-        for (let stack of stacks) {
-            const overlaps = stack.some(s =>
-                s.dataset.day === day && start < parseInt(s.dataset.end) && parseInt(s.dataset.start) < end
-            );
-            if (overlaps) {
-                stack.push(r);
-                placed = true;
-                break;
-            }
-        }
-        if (!placed) stacks.push([r]);
+    /*
+    jsonInput.addEventListener('input', (e) => {
+        try {
+            const data = JSON.parse(e.target.value);
+            processData(data);
+        } catch(err) { /* Silent fail during typing  }
     });
+    */
 
-    stacks.forEach(group => {
-        // Sort by duration so longest are at the top
-        const sortedGroup = group
-            .map(r => ({
-                element: r,
-                dur: parseInt(r.dataset.end) - parseInt(r.dataset.start)
-            }))
-            .sort((a, b) => b.dur - a.dur);
+    function isValidJSON(data) {
+        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new TypeError("Not an Object or null");
 
-        const count = sortedGroup.length;
+        const keys = Object.keys(data);
 
-        sortedGroup.forEach((item, i) => {
-            const r = item.element;
+        if (keys.length === 0) throw new TypeError("Empty");
+
+        const requiredFields = ['day', 'katedra', 'name', 'room', 'teacher', 'timeEnd', 'timeStart'];
+
+        for (const key of keys) {
+            const item = data[key];
+
+            if (!item || typeof item !== 'object' || Array.isArray(item)) throw new TypeError("Element of JSON Entry - Not an Object or null");
+
+            for (const field of requiredFields) {
+                if (!(field in item) || item[field] === null || item[field] === undefined) throw new TypeError(`Field '${key}' in JSON Entry is missing!`)
+            };
+        };
+    };
+
+    const startingPos = [118, 59];
+    const endingPos = [168, 109]; // UNITAR BOX
+
+    /**
+     * Maps day and time to pixel coordinates
+     * @param {string} day - 'monday', 'tuesday', etc.
+     * @param {number} startHour - 8, 9, 10...
+     * @param durationHours
+     * @returns {object} {x, y, w, h}
+     */
+    function getCoords(day, startHour, durationHours) {
+        const dayMap = { 'monday': 0, 'tuesday': 1, 'wednesday': 2, 'thursday': 3, 'friday': 4 };
+
+        const borderOffset = 0;
+
+        const startX = 114 + borderOffset;
+        const startY = 57 + borderOffset;
+
+        const cellWidth = 50;
+        const rowHeight = 50;
+
+        return {
+            x: startX + (startHour * cellWidth),
+            y: startY + (dayMap[day] * rowHeight),
+            w: durationHours * cellWidth,
+            h: rowHeight
+        };
+    };
+
+    const updateLayout = () => {
+        const container = document.querySelector('.canvas-container');
+        const rects = Array.from(container.querySelectorAll('.overlay-rect'));
+        const stacks = [];
+
+        rects.forEach(r => {
             const start = parseInt(r.dataset.start);
             const end = parseInt(r.dataset.end);
             const day = r.dataset.day;
 
-            const { x, y, w, h } = getCoords(day, mapTimeToValue(start), end - start);
-
-            const nHeight = h / count;
-            const nBottom = Math.max(8, 16 / count);
-            const split = `${100 - (nBottom / nHeight) * 100}%`;
-
-            r.style.width = w + 'px';
-            r.style.height = nHeight + 'px';
-            r.style.left = x + 'px';
-            r.style.top = (y + (i * nHeight)) + 'px';
-
-            r.style.setProperty('--bottom-height', `${nBottom}px`);
-            r.style.setProperty('--split-point', split);
+            let placed = false;
+            for (let stack of stacks) {
+                const overlaps = stack.some(s =>
+                    s.dataset.day === day && start < parseInt(s.dataset.end) && parseInt(s.dataset.start) < end
+                );
+                if (overlaps) {
+                    stack.push(r);
+                    placed = true;
+                    break;
+                }
+            }
+            if (!placed) stacks.push([r]);
         });
-    });
-    updateJsonOutput(rozvrhData);
-};
 
-function createNewEntry(data) {
-    const idFormat = `${data.day}-${data["timeStart"]}-${data["timeEnd"]}_${data.name}`;
+        stacks.forEach(group => {
+            // Sort by duration so longest are at the top
+            const sortedGroup = group
+                .map(r => ({
+                    element: r,
+                    dur: parseInt(r.dataset.end) - parseInt(r.dataset.start)
+                }))
+                .sort((a, b) => b.dur - a.dur);
 
-    if (document.querySelector(`#${idFormat}`)) {
-        return alert(`Kolize: ${idFormat} již existuje.`);
-    }
+            const count = sortedGroup.length;
 
-    const rect = document.createElement('div');
-    rect.className = 'overlay-rect';
-    rect.id = idFormat;
-    rect.dataset.day = data.day;
-    rect.dataset.start = data["timeStart"];
-    rect.dataset.end = data["timeEnd"];
+            sortedGroup.forEach((item, i) => {
+                const r = item.element;
+                const start = parseInt(r.dataset.start);
+                const end = parseInt(r.dataset.end);
+                const day = r.dataset.day;
 
-    rect.addEventListener('click', () => {
-        rect.remove();
-        delete rozvrhData[idFormat];
+                const { x, y, w, h } = getCoords(day, mapTimeToValue(start), end - start);
+
+                const nHeight = h / count;
+                const nBottom = Math.max(8, 16 / count);
+                const split = `${100 - (nBottom / nHeight) * 100}%`;
+
+                r.style.width = w + 'px';
+                r.style.height = nHeight + 'px';
+                r.style.left = x + 'px';
+                r.style.top = (y + (i * nHeight)) + 'px';
+
+                r.style.setProperty('--bottom-height', `${nBottom}px`);
+                r.style.setProperty('--split-point', split);
+            });
+        });
+        updateJsonOutput(rozvrhData);
+    };
+
+    function createNewEntry(data) {
+        const idFormat = `${data.day}-${data["timeStart"]}-${data["timeEnd"]}_${data.name}`;
+
+        if (document.querySelector(`#${idFormat}`)) {
+            return alert(`Kolize: ${idFormat} již existuje.`);
+        }
+
+        const rect = document.createElement('div');
+        rect.className = 'overlay-rect';
+        rect.id = idFormat;
+        rect.dataset.day = data.day;
+        rect.dataset.start = data["timeStart"];
+        rect.dataset.end = data["timeEnd"];
+
+        rect.addEventListener('click', () => {
+            rect.remove();
+            delete rozvrhData[idFormat];
+            updateLayout();
+        });
+
+        if (katedraColors.hasOwnProperty(data.katedra)) {
+            rect.style.background = katedraColors[data.katedra].background;
+            rect.style.setProperty('--top-color', katedraColors[data.katedra].border);
+            rect.style.setProperty('--bottom-color', katedraColors[data.katedra].background);
+        }
+
+        rect.innerHTML = `
+            <div class="rect-top">${data.name}</div>
+            <div class="rect-bottom">
+                <span>${data.teacher}</span>
+                <span>${data.room}</span>
+            </div>
+        `;
+
+        rozvrhData[idFormat] = data;
+
+        document.querySelector('.canvas-container').appendChild(rect);
         updateLayout();
+    }
+
+    const startTimeSelect = document.getElementById('timeStart');
+    const endTimeSelect = document.getElementById('timeEnd');
+
+    function populateTimes() {
+        for (let i = 8; i <= 20; i++) {
+            const timeStr = `${i.toString().padStart(2, '0')}:00`;
+            startTimeSelect.add(new Option(timeStr, i));
+            endTimeSelect.add(new Option(timeStr, i));
+        };
+    };
+
+    const errorDisplay = document.getElementById('time-error');
+    const submitBtn = document.getElementById('submit-btn');
+
+    function validateTime() {
+        const start = parseInt(startTimeSelect.value);
+        const end = parseInt(endTimeSelect.value);
+
+
+        if (start > end || start === end) {
+            errorDisplay.style.display = 'block';
+            submitBtn.disabled = true;
+        } else {
+            errorDisplay.style.display = 'none';
+            submitBtn.disabled = false;
+        };
+    };
+
+    populateTimes();
+
+    /**
+     * Maps an hour (8-20) to a corresponding value (1-13)
+     * @param {number} hour - The hour (e.g., 8 for 08:00)
+     * @returns {number} - The mapped value
+     */
+    function mapTimeToValue(hour) {
+        // 8:00 -> 1, 9:00 -> 2, ..., 20:00 -> 13
+        return hour - 8;
+    };
+
+    function updateJsonOutput(data) {
+        document.getElementById('json-output').textContent = JSON.stringify(data, null, 2);
+    };
+
+    document.getElementById('download-json').addEventListener('click', () => {
+        const data = document.getElementById('json-output').textContent;
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'rozvrh_table.json';
+        a.click();
     });
 
-    if (katedraColors.hasOwnProperty(data.katedra)) {
-        rect.style.background = katedraColors[data.katedra].background;
-        rect.style.setProperty('--top-color', katedraColors[data.katedra].border);
-        rect.style.setProperty('--bottom-color', katedraColors[data.katedra].background);
+    async function saveDivAsPng(divId, filename = 'fjfi_rozvrh.png') {
+        const invoke = window.__TAURI__?.core?.invoke;
+        const container = document.getElementById(divId);
+        if (!container) return;
+
+        const tauriWindow = window.__TAURI__.window;
+        const win = tauriWindow.getCurrentWindow();
+
+        const rect = container.getBoundingClientRect();
+        const scaleFactor = await win.scaleFactor();
+        const innerPos = await win.innerPosition();
+
+        const bounds = {
+            x: Math.round(innerPos.x + (rect.left * scaleFactor)),
+            y: Math.round(innerPos.y + (rect.top * scaleFactor)),
+            width: Math.round(rect.width * scaleFactor),
+            height: Math.round(rect.height * scaleFactor)
+        };
+
+        try {
+            await invoke('save_native_crop', { bounds });
+            console.log("Schedule cropped and saved successfully!");
+        } catch (error) {
+            console.error("Failed to capture screenshot:", error);
+        }
     }
 
-    rect.innerHTML = `
-        <div class="rect-top">${data.name}</div>
-        <div class="rect-bottom">
-            <span>${data.teacher}</span>
-            <span>${data.room}</span>
-        </div>
-    `;
+    document.getElementById('download-rozvrh').addEventListener('click', () => {
+        void saveDivAsPng("TEMPLATE_PRO_ROZVRHe");
+    });
 
-    rozvrhData[idFormat] = data;
-
-    document.querySelector('.canvas-container').appendChild(rect);
-    updateLayout();
-}
-
-document.getElementById('reservation-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const data = Object.fromEntries(formData.entries());
-
-    createNewEntry(data);
-});
-
-const startTimeSelect = document.getElementById('timeStart');
-const endTimeSelect = document.getElementById('timeEnd');
-
-function populateTimes() {
-    for (let i = 8; i <= 20; i++) {
-        const timeStr = `${i.toString().padStart(2, '0')}:00`;
-        startTimeSelect.add(new Option(timeStr, i));
-        endTimeSelect.add(new Option(timeStr, i));
-    };
-};
-
-startTimeSelect.addEventListener('change', validateTime);
-endTimeSelect.addEventListener('change', validateTime);
-
-const errorDisplay = document.getElementById('time-error');
-const submitBtn = document.getElementById('submit-btn');
-
-function validateTime() {
-    const start = parseInt(startTimeSelect.value);
-    const end = parseInt(endTimeSelect.value);
-
-
-    if (start > end || start === end) {
-        errorDisplay.style.display = 'block';
-        submitBtn.disabled = true;
-    } else {
-        errorDisplay.style.display = 'none';
-        submitBtn.disabled = false;
-    };
-};
-
-populateTimes();
-
-/**
- * Maps an hour (8-20) to a corresponding value (1-13)
- * @param {number} hour - The hour (e.g., 8 for 08:00)
- * @returns {number} - The mapped value
- */
-function mapTimeToValue(hour) {
-    // 8:00 -> 1, 9:00 -> 2, ..., 20:00 -> 13
-    return hour - 8;
-};
-
-function updateJsonOutput(data) {
-    document.getElementById('json-output').textContent = JSON.stringify(data, null, 2);
-};
-
-document.getElementById('download-json').addEventListener('click', () => {
-    const data = document.getElementById('json-output').textContent;
-    const blob = new Blob([data], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'rozvrh_table.json';
-    a.click();
-});
-
-async function saveDivAsPng(divId, filename = 'fjfi_rozvrh.png') {
-    const container = document.getElementById(divId);
-    if (!container) return;
-
-    const tauriWindow = window.__TAURI__.window;
-    const win = tauriWindow.getCurrentWindow();
-
-    const rect = container.getBoundingClientRect();
-    const scaleFactor = await win.scaleFactor();
-    const innerPos = await win.innerPosition();
-
-    const bounds = {
-        x: Math.round(innerPos.x + (rect.left * scaleFactor)),
-        y: Math.round(innerPos.y + (rect.top * scaleFactor)),
-        width: Math.round(rect.width * scaleFactor),
-        height: Math.round(rect.height * scaleFactor)
-    };
-
-    try {
-        await window.__TAURI__.core.invoke('save_native_crop', { bounds });
-        console.log("Schedule cropped and saved successfully!");
-    } catch (error) {
-        console.error("Failed to capture screenshot:", error);
-    }
-}
-
-document.getElementById('download-rozvrh').addEventListener('click', () => {
-    void saveDivAsPng("TEMPLATE_PRO_ROZVRHe");
 });
