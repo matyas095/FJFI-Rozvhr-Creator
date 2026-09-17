@@ -2,6 +2,7 @@ use image::ImageFormat;
 use serde::Deserialize;
 
 #[derive(Deserialize)]
+#[allow(dead_code)]
 pub struct Bounds {
     x: u32,
     y: u32,
@@ -10,7 +11,10 @@ pub struct Bounds {
 }
 
 #[tauri::command]
-pub fn save_native_crop(bounds: Bounds) -> Result<(), String> {
+pub fn save_native_crop(_bounds: Bounds) -> Result<(), String> {
+    // Bind _bounds to bounds so you can use it normally below
+    let bounds = _bounds;
+
     #[cfg(target_os = "windows")]
     {
         return windows_save_crop(bounds);
@@ -57,6 +61,7 @@ fn linux_save_crop(bounds: Bounds) -> Result<(), String> {
     process_and_save(dynamic_img, bounds)
 }
 
+#[allow(dead_code)]
 // --- Shared Helper for Saving ---
 fn process_and_save(dynamic_img: image::DynamicImage, bounds: Bounds) -> Result<(), String> {
     let img_width = dynamic_img.width();
