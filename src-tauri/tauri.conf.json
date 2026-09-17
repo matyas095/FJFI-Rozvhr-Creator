@@ -10,14 +10,16 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "rozvrh-creator",
+        "title": "Tvořič rozvrhů (manuální pr*ce)",
         "width": 800,
         "height": 600,
         "maximized": true
       }
     ],
     "security": {
-      "csp": null
+      "csp": {
+        "connect-src": "'self' https://api.example.com https://rozvrh.fjfi.cvut.cz ipc: http://ipc.localhost"
+      }
     }
   },
   "bundle": {

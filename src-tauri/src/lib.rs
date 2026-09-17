@@ -1,5 +1,5 @@
 pub mod img_manipulation;
-
+pub mod rozvrh;
 
 fn return_cargo_package_name() -> String { env!("CARGO_PKG_NAME").to_string() }
 fn return_cargo_version() -> String { env!("CARGO_PKG_VERSION").to_string() }
@@ -15,7 +15,12 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
 
         .invoke_handler(tauri::generate_handler![
-            img_manipulation::image::scan_and_capture_region
+            img_manipulation::image::scan_and_capture_region,
+            img_manipulation::save_crop::save_native_crop,
+
+
+
+            rozvrh::rozvrhsave::save_div_screenshot
         ])
 
         .manage(AppState {

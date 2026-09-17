@@ -62,48 +62,6 @@ for (let key in katedraColors) {
     };
 };
 
-/**
- * Handles JSON data and injects a new image into the gallery
- * @param {Object} data - The parsed JSON data
- */
-async function processData(data) {
-    if (!data.obor || !data.rocnik) return;
-
-    const id = `time_table-${data.rocnik}-${data.obor}`;
-    const newImageUrl = `https://rozvrh.fjfi.cvut.cz/timetable/png/parts/Bc${data.rocnik}${data.obor}.png`;
-
-    const existingImg = document.getElementById(id);
-
-    try {
-        const base64Data = await window.electronAPI.fetchImage(newImageUrl);
-
-        if (existingImg) {
-            existingImg.src = base64Data;
-        } else {
-            const div = document.createElement('div');
-            div.className = "image-wrapper";
-            const newImg = document.createElement('img');
-            newImg.id = id;
-            newImg.src = base64Data;
-            newImg.alt = `Schedule for ${data.obor} ${data.rocnik}`;
-
-            const p = document.createElement('p');
-            p.className = "image-label"
-            p.innerHTML = `Rozvrh pro ${data.rocnik} - ${data.obor}`;
-
-            newImg.onerror = () => {
-                newImg.alt = "Failed to load schedule image";
-                newImg.style.border = "2px solid red";
-            };
-
-            div.appendChild(p);    // Add label first
-            div.appendChild(newImg); // Add image second
-            gallery.appendChild(div); // Finally, add wrapper to gallery
-        }
-    } catch (err) {
-        console.error("Error fetching image:", err);
-    };
-};
 /*
 jsonInput.addEventListener('input', (e) => {
     try {
@@ -148,7 +106,7 @@ function getCoords(day, startHour, durationHours) {
     const startY = 57 + borderOffset;
 
     const cellWidth = 50;
-    const rowHeight = 51;
+    const rowHeight = 50;
 
     return {
         x: startX + (startHour * cellWidth),
@@ -327,28 +285,32 @@ document.getElementById('download-json').addEventListener('click', () => {
     a.click();
 });
 
-async function saveDivAsPng(divId, filename = 'screenshot.png') {
-    const node = document.getElementById(divId);
-    const { toPng } =  require('html-to-image');
+async function saveDivAsPng(divId, filename = 'fjfi_rozvrh.png') {
+    const container = document.getElementById(divId);
+    if (!container) return;
+
+    const tauriWindow = window.__TAURI__.window;
+    const win = tauriWindow.getCurrentWindow();
+
+    const rect = container.getBoundingClientRect();
+    const scaleFactor = await win.scaleFactor();
+    const innerPos = await win.innerPosition();
+
+    const bounds = {
+        x: Math.round(innerPos.x + (rect.left * scaleFactor)),
+        y: Math.round(innerPos.y + (rect.top * scaleFactor)),
+        width: Math.round(rect.width * scaleFactor),
+        height: Math.round(rect.height * scaleFactor)
+    };
 
     try {
-        const dataUrl = await toPng(node, {
-            quality: 1.0,
-            pixelRatio: 2,
-            backgroundColor: '#ffffff'
-        });
-
-        // Create a temporary link to trigger the download
-        const link = document.createElement('a');
-        link.download = filename;
-        link.href = dataUrl;
-        link.click();
-
+        await window.__TAURI__.core.invoke('save_native_crop', { bounds });
+        console.log("Schedule cropped and saved successfully!");
     } catch (error) {
-        console.error('oops, something went wrong!', error);
+        console.error("Failed to capture screenshot:", error);
     }
 }
 
 document.getElementById('download-rozvrh').addEventListener('click', () => {
-    saveDivAsPng("TEMPLATE_PRO_ROZVRHe");
+    void saveDivAsPng("TEMPLATE_PRO_ROZVRHe");
 });

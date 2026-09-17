@@ -1,267 +1,291 @@
 :root {
-  --navy: #1a2a6c;
-  --navy-light: #2c3e50;
-  --accent: #f4f4f9;
-  --text: #ffffff;
+    --navy: #1a2a6c;
+    --navy-light: #2c3e50;
+    --accent: #f4f4f9;
+    --text: #333333;
+    --bg-main: #ffffff;
+    --bg-card: #ffffff;
+    --border-color: #ccc;
+    --input-bg: #ffffff;
+    --input-text: #333333;
+    --rect-bottom-bg: rgba(255, 255, 255, 1.0);
+    --rect-bottom-text: #333;
+}
+
+/* Automatic Dark Mode */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --navy: #4e65ff;
+        --navy-light: #34495e;
+        --accent: #1e1e2f;
+        --text: #f4f4f9;
+        --bg-main: #121212;
+        --bg-card: #1e1e2f;
+        --border-color: #444444;
+        --input-bg: #2d2d3d;
+        --input-text: #ffffff;
+        --rect-bottom-bg: rgba(30, 30, 47, 0.95);
+        --rect-bottom-text: #f4f4f9;
+    }
 }
 
 @media (max-width: 768px) {
-  .main-wrapper {
-    flex-direction: column; /* Stack vertically on small screens */
-  }
+    .main-wrapper {
+        flex-direction: column;
+    }
 }
 
-/* Update the body to act as a Flexbox container */
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #ffffff;
-  margin: 0;
-  min-height: 100vh; /* Full viewport height */
-  display: flex;
-  flex-direction: column; /* Stacks items vertically if you add more sections */
-  align-items: center;    /* Horizontally centers */
-  justify-content: center; /* Vertically centers */
-  padding: 2rem;
-  color: #333;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-main);
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    color: var(--text);
 }
 
-/* Update section to center nicely */
 section {
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  width: 100%;
-  max-width: 400px; /* Keeps the form from getting too wide */
-  margin-bottom: 20px;
+    background: var(--bg-card);
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 20px;
 }
 
-h3 { color: var(--navy); margin-top: 0; }
+h3 {
+    color: var(--navy);
+    margin-top: 0;
+}
 
 textarea {
-  width: 100%;
-  height: 80px;
-  border: 2px solid var(--navy);
-  border-radius: 8px;
-  padding: 10px;
-  box-sizing: border-box;
+    width: 100%;
+    height: 80px;
+    border: 2px solid var(--navy);
+    border-radius: 8px;
+    padding: 10px;
+    box-sizing: border-box;
+    background-color: var(--input-bg);
+    color: var(--input-text);
 }
 
 /* Button Container */
 .scroll-container {
-  display: flex;
-  overflow-x: auto;
-  padding: 15px;
-  gap: 12px;
-  background: var(--navy);
-  border-radius: 8px;
+    display: flex;
+    overflow-x: auto;
+    padding: 15px;
+    gap: 12px;
+    background: var(--navy);
+    border-radius: 8px;
 }
 
 .scroll-container button {
-  background: white;
-  color: var(--navy);
-  border: none;
-  padding: 10px 20px;
-  border-radius: 5px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: 0.3s;
+    background: var(--bg-card);
+    color: var(--text);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
 }
 
 .scroll-container button:hover {
-  background: #bdc3c7;
+    background: #bdc3c7;
+    color: #1a2a6c;
 }
 
-/* Updated Image Gallery & Labels */
 #content-area {
-  width: 100%; /* Spans full page */
-  max-width: 1200px; /* Optional: keeps it from getting too huge on ultrawide */
-  margin-top: 40px;
-  background: transparent; /* Remove the white box from this section */
-  box-shadow: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center; /* Keeps the gallery inside centered */
+    width: 100%;
+    max-width: 1200px;
+    margin-top: 40px;
+    background: transparent;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 #image-gallery {
-  display: flex;
-  overflow-x: auto;
-  gap: 20px; /* Increased gap for clarity */
-  padding: 10px 0;
-  width: 100%;
-  align-items: flex-start; /* Keeps labels aligned if images differ in size */
+    display: flex;
+    overflow-x: auto;
+    gap: 20px;
+    padding: 10px 0;
+    width: 100%;
+    align-items: flex-start;
 }
 
 .image-wrapper {
-  /* display: flex; */
-  flex-direction: column;
-  align-items: center;
-  flex-shrink: 0;
-  position: relative;
-  display: inline-block
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    position: relative;
+    display: inline-block;
 }
+
+
 
 .canvas-container {
-  position: relative;
-  display: inline-block;
-  border: 3px solid var(--navy);
-  border-radius: 8px; /* The rounded corners are here */
-  overflow: hidden;   /* Clips everything to the rounded corners */
-  line-height: 0;
+    position: relative;
+    display: inline-block;
+    border: 3px solid var(--navy);
+    border-radius: 8px;
+    overflow: hidden;
+    line-height: 0;
 }
 
+
 .overlay-rect {
-  position: absolute;
-  top: 0;
-  left: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: auto;
+    cursor: pointer;
+    z-index: 10;
+    border: 2px solid;
+    box-sizing: border-box;
+    --split-point: calc(100% - 16px);
+    border-image: linear-gradient(
+            to bottom,
+            var(--top-color) 0%,
+            var(--top-color) var(--split-point),
+            var(--bottom-color) var(--split-point),
+            var(--bottom-color) 100%
+    ) 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 
-  pointer-events: auto;
-  cursor: pointer;
-  z-index: 10;
-  border: 2px solid;
-  box-sizing: border-box;        /* Ensures border is included in 50x50 size */
-
-  --split-point: calc(100% - 16px);
-
-  border-image: linear-gradient(
-          to bottom,
-          var(--top-color) 0%,
-          var(--top-color) var(--split-point),
-          var(--bottom-color) var(--split-point),
-          var(--bottom-color) 100%
-  ) 1;
-
-  /* Layout */
-  display: flex;
-  flex-direction: column;
-  overflow: hidden; /* Keeps text inside the radius */
 }
 
 .rect-top {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: bold;
-  color: var(--navy);
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--navy);
 }
 
-/* The bottom part (fixed 16px height) */
 .rect-bottom {
-  /* Use a variable that defaults to 16px */
-  height: var(--bottom-height, 16px);
-  background-color: rgba(255, 255, 255, 1.0);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 4px;
-  font-size: 10px;
-  /* Prevent text overflow when the box gets tiny */
-  overflow: hidden;
-  white-space: nowrap;
+    height: var(--bottom-height, 16px);
+    background-color: rgba(255, 255, 255, 1.0);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+    font-size: 10px;
+    overflow: hidden;
+    white-space: nowrap;
+    color: black;
 }
 
 .image-label {
-  font-weight: bold;
-  color: var(--navy-light);
-  margin-bottom: 8px;
-  font-family: sans-serif;
-  font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--text);
+    margin-bottom: 8px;
+    font-family: sans-serif;
+    font-size: 0.9rem;
 }
 
 #image-gallery img {
-  width: 800px !important;
-  height: 364px !important;
-
-  display: block;
-  object-fit: contain;
-  background-color: #fff;
-  border: none;
+    width: 800px !important;
+    height: 364px !important;
+    display: block;
+    object-fit: contain;
+    background-color: var(--input-bg);
+    border: none;
 }
 
 #form-section {
-  width: 100%;
-  max-width: 400px;
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  flex: 1;
+    width: 100%;
+    max-width: 400px;
+    background: var(--bg-card);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    flex: 1;
 }
 
 #reservation-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 400px;
 }
 
 #reservation-form label {
-  font-weight: bold;
-  color: var(--navy);
+    font-weight: bold;
+    color: var(--text);
 }
 
 #reservation-form input,
 #reservation-form select {
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    background-color: var(--input-bg);
+    color: var(--input-text);
+    border-radius: 5px;
 }
 
 #reservation-form button {
-  margin-top: 10px;
-  background: var(--navy);
-  color: white;
-  padding: 10px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: background-color 0.3s;
+    margin-top: 10px;
+    background: var(--navy);
+    color: white;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
 }
 
 #submit-btn:disabled {
-  background-color: #ccc; /* Gray out the button */
-  cursor: not-allowed;    /* Show a "forbidden" cursor */
-  opacity: 0.6;           /* Make it look faded */
+    background-color: #555;
+    cursor: not-allowed;
+    opacity: 0.6;
 }
 
 .main-wrapper {
-  display: flex;       /* This puts items side-by-side */
-  flex-direction: row; /* Explicitly set horizontal direction */
-  gap: 20px;           /* Adds space between the two sections */
-  width: 100%;
-  max-width: 1200px;   /* Or whatever total width you want */
-  margin: 0 auto;      /* Centers the entire wrapper on the page */
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
 #json-section {
-  flex: 1;
+    flex: 1;
 }
 
 #json-output {
-  background: #f4f4f9;
-  padding: 10px;
-  border-radius: 5px;
-  border: 1px solid #ccc;
-  height: 75%;
-  overflow-y: auto;
-  font-size: 12px;
-  margin-top: 10px;
+    background: var(--input-bg);
+    color: var(--input-text);
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border-color);
+    height: 75%;
+    overflow-y: auto;
+    font-size: 12px;
+    margin-top: 10px;
 }
 
 #download-json, #download-rozvrh {
-  width: 100%;
-  padding: 10px;
-  background: var(--navy-light);
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  margin-top: 5px;
+    width: 100%;
+    padding: 10px;
+    background: var(--navy-light);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 5px;
 }
