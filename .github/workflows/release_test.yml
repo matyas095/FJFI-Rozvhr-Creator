@@ -3,7 +3,7 @@ name: "Publish Release"
 on:
   push:
     tags:
-      - 'v*' # Triggers when you push a tag like v1.0.0
+      - 'v*'
 
 permissions:
   contents: write
@@ -31,7 +31,7 @@ jobs:
           toolchain: stable
           cache: true
 
-      - name: Install Linux system dependencies (WebKit & Tesseract)
+      - name: Install Linux system dependencies
         if: matrix.platform == 'ubuntu-latest'
         run: |
           sudo apt-get update
@@ -44,9 +44,10 @@ jobs:
             libleptonica-dev \
             tesseract-ocr-eng \
             libpipewire-0.3-dev \
-            libgbm-dev
+            libgbm-dev \
+            build-essential
 
-      - name: Install macOS system dependencies (Tesseract)
+      - name: Install macOS system dependencies
         if: matrix.platform == 'macos-latest'
         run: |
           brew install tesseract leptonica
@@ -58,18 +59,19 @@ jobs:
           vcpkg integrate install
         shell: pwsh
         env:
+          VCPKG_DEFAULT_TRIPLET: x64-windows
           VCPKG_ROOT: ${{ runner.tool_cache }}/vcpkg
 
       - name: Install frontend dependencies
         run: npm install
 
-      - name: Build Tauri App & Generate Installers
+      - name: Build Tauri App & Upload Release Assets
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: 'App v__VERSION__'
-          releaseBody: 'Cross-platform binaries for Windows, macOS, and Linux.'
+          releaseName: 'Rozvrh Creator v__VERSION__'
+          releaseBody: 'Automatic cross-platform build for Windows, macOS, and Linux.'
           releaseDraft: true
           prerelease: false
