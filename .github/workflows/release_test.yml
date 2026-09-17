@@ -54,13 +54,13 @@ jobs:
 
       - name: Setup vcpkg and Tesseract for Windows
         if: matrix.platform == 'windows-latest'
-        run: |
-          vcpkg install tesseract:x64-windows leptonica:x64-windows
-          vcpkg integrate install
         shell: pwsh
         env:
-          VCPKG_DEFAULT_TRIPLET: x64-windows
+          VCPKG_DEFAULT_TRIPLET: x64-windows-static-md
           VCPKG_ROOT: ${{ runner.tool_cache }}/vcpkg
+        run: |
+          vcpkg integrate install
+          vcpkg install tesseract:x64-windows-static-md leptonica:x64-windows-static-md
 
       - name: Install frontend dependencies
         run: npm install
