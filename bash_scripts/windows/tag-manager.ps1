@@ -44,7 +44,8 @@ switch ($choice) {
 
             if ($content -match '"version":\s*"[^"]*?"') {
                 $content =$content -replace '"version":\s*"[^"]*?"', "`"version`": `"$inputVersion`""
-                Set-Content -Path $configPath -Value $content -NoNewline -Encoding utf8
+
+                [System.IO.File]::WriteAllText((Resolve-Path $configPath),$content, (New-Object System.Text.UTF8Encoding $false))
             }
         }
 
