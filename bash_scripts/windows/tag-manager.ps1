@@ -76,8 +76,13 @@ switch ($choice) {
 
             $confirm = Read-Host "Delete '$targetTag' locally and from remote? (y/N)"
             if ($confirm -eq 'y' -or $confirm -eq 'Y') {
-                git tag -d $targetTag 2>&1 | Out-Null
-                git push origin --delete $targetTag 2>&1 | Out-Null
+                $previousPreference = $ErrorActionPreference
+                $ErrorActionPreference = "Continue"
+
+                git tag -d $targetTag
+                git push origin --delete $targetTag
+
+                $ErrorActionPreference = $previousPreference
                 Write-Host "Successfully deleted tag: $targetTag" -ForegroundColor Green
             }
         } else {
