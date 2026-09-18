@@ -6,9 +6,6 @@
 
         <link rel="stylesheet" href="/src/index.css"/>
 
-        <!-- html-to-image CDN script -->
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.13/html-to-image.min.js"></script>
-
         <script type="module" src="/src/main.js" defer></script>
     </head>
     <body>
@@ -83,6 +80,12 @@
                         <p id="time-error" style="color: red; display: none; font-weight: bold;">
                             vro špatný časový rozmezí, nemůže něco začít pozdějí než to skončí type shi
                         </p>
+
+                        <label for="text-color">Barva textu zkratky předmětu:</label>
+                        <div class="color-picker-group">
+                            <input type="color" id="text-color" name="textColor" value="#000000">
+                            <button type="button" id="reset-color-btn">Reset</button>
+                        </div>
 
                         <button type="submit" id="submit-btn" disabled>Zapsat</button>
                     </form>

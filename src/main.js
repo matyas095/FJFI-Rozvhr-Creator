@@ -1,5 +1,7 @@
 import { toPng } from 'html-to-image';
 import { toSvg } from 'html-to-image';
+import { save } from '@tauri-apps/plugin-dialog';
+import { writeTextFile } from '@tauri-apps/plugin-fs';
 
 // ===== SAFETY CHECK
 const invoke = (...args) => window.__TAURI__.core.invoke(...args);
@@ -111,6 +113,12 @@ document.addEventListener('DOMContentLoaded', () => {
             reader.readAsText(file);
         });
     };
+
+    document.getElementById('reset-color-btn').addEventListener('click', () => {
+        const colorInput = document.getElementById('text-color');
+        colorInput.value = '#000000';
+        colorInput.dispatchEvent(new Event('input'));
+    });
 
     // Data Objects
     const rozvrhData = {}
@@ -265,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         rect.innerHTML = `
-            <div class="rect-top">${data.name}</div>
+            <div class="rect-top" style="color: ${data.textColor};">${data.name}</div>
             <div class="rect-bottom">
                 <span>${data.teacher}</span>
                 <span>${data.room}</span>
@@ -319,14 +327,29 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('json-output').textContent = JSON.stringify(data, null, 2);
     };
 
-    document.getElementById('download-json').addEventListener('click', () => {
-        const data = document.getElementById('json-output').textContent;
-        const blob = new Blob([data], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'rozvrh_table.json';
-        a.click();
+    document.getElementById('download-json').addEventListener('click', async() => {
+
+        try {
+            const data = document.getElementById('json-output').textContent;
+
+            // 1. Otevře nativní systémové okno "Uložit jako"
+            const filePath = await save({
+                filters: [{
+                    name: 'JSON',
+                    extensions: ['json']
+                }],
+                defaultPath: 'rozvrh_table.json'
+            });
+
+            // Pokud uživatel nezrušil dialog a vybral cestu
+            if (filePath) {
+                // 2. Zápis souboru přes nativní Tauri rozhraní
+                await writeTextFile(filePath, data);
+                console.log("Soubor úspěšně uložen na:", filePath);
+            }
+        } catch (error) {
+            console.error("Chyba při ukládání souboru:", error);
+        }
     });
 
     async function saveDivAsSvg(divId, filename = "fjfi_rozvrh.svg") {
@@ -364,37 +387,6 @@ document.addEventListener('DOMContentLoaded', () => {
             dataUrl: dataUrl,
             filename: 'rozvrh.png',
         });
-
-        /*
-        const tauriWindow = window.__TAURI__.window;
-        const win = tauriWindow.getCurrentWindow();
-
-        const rect = container.getBoundingClientRect();
-        const scaleFactor = await win.scaleFactor();
-        const innerPos = await win.innerPosition();
-
-        const bounds = {
-            x: Math.max(0, Math.round(innerPos.x + (rect.left * scaleFactor))),
-            y: Math.max(0, Math.round(innerPos.y + (rect.top * scaleFactor))),
-            width: Math.max(1, Math.round(rect.width * scaleFactor)),
-            height: Math.max(1, Math.round(rect.height * scaleFactor))
-        };
-
-        /*
-        const bounds = {
-            x: Math.round(innerPos.x + (rect.left * scaleFactor)),
-            y: Math.round(innerPos.y + (rect.top * scaleFactor)),
-            width: Math.round(rect.width * scaleFactor),
-            height: Math.round(rect.height * scaleFactor)
-        };
-
-        try {
-            await invoke('save_native_crop', { bounds });
-            console.log("Schedule cropped and saved successfully!");
-        } catch (error) {
-            console.error("Failed to capture screenshot:", error);
-        }
-        */
     }
 
     document.getElementById('download-rozvrh').addEventListener('click', () => {
