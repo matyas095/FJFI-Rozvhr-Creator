@@ -60,6 +60,17 @@ const katedraColors = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+    async function handleCheckForUpdates() {
+        try {
+            const message = await invoke('check_and_apply_update');
+            console.log(message);
+        } catch (error) {
+            console.error("Update check failed:", error);
+        }
+    }
+
+    void handleCheckForUpdates();
+
     const fileInput = document.getElementById('file-input');
     const reservationForm = document.getElementById('reservation-form');
 

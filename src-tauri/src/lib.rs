@@ -3,6 +3,7 @@ use tauri::Manager;
 
 pub mod img_manipulation;
 pub mod rozvrh;
+pub mod managers;
 
 fn return_cargo_package_name() -> String { env!("CARGO_PKG_NAME").to_string() }
 fn return_cargo_version() -> String { env!("CARGO_PKG_VERSION").to_string() }
@@ -16,6 +17,7 @@ pub struct AppState {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             #[cfg(debug_assertions)]
             {
@@ -37,6 +39,9 @@ pub fn run() {
             img_manipulation::save_vector_image::save_vector_image,
 
 
+            managers::appstate::get_package_version,
+            managers::autoupdater::check_and_apply_update,
+            
 
             rozvrh::rozvrhsave::save_div_screenshot
         ])
