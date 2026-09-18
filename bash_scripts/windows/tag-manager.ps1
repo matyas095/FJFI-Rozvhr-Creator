@@ -44,7 +44,7 @@ switch ($choice) {
 
             if ($content -match '"version":\s*"[^"]*?"') {
                 $content =$content -replace '"version":\s*"[^"]*?"', "`"version`": `"$inputVersion`""
-                Set-Content -Path $configPath -Value$content -NoNewline -Encoding utf8
+                Set-Content -Path $configPath -Value $content -NoNewline -Encoding utf8
             }
         }
 
