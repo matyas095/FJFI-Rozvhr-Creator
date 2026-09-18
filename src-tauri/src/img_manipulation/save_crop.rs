@@ -11,6 +11,7 @@ pub struct Bounds {
 }
 
 #[tauri::command]
+#[allow(unused_variables)]
 pub fn save_native_crop(_bounds: Bounds) -> Result<(), String> {
     // Bind _bounds to bounds so you can use it normally below
     let bounds = _bounds;
