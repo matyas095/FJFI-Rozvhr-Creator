@@ -25,19 +25,27 @@ $choice = Read-Host "Select an action (1-4)"
 
 switch ($choice) {
     "1" {
-        # Update tauri.conf.json bundle targets using PowerShell's native JSON parser
-        $configPath = "src-tauri/tauri.conf.json"
-        if (Test-Path $configPath) {
-            $json = Get-Content $configPath -Raw | ConvertFrom-Json
-            $json.bundle.targets = @("deb", "rpm")
-            $json | ConvertTo-Json -Depth 10 | Set-Content $configPath
-        }
-
         $inputVersion = Read-Host "Enter version number (format X.X.X, e.g., 1.0.0)"
 
         if ($inputVersion -notmatch '^\d+\.\d+\.\d+$') {
             Write-Host "Error: Invalid format! Please use X.X.X (e.g., 1.0.0)." -ForegroundColor Red
             exit 1
+        }
+
+        $configPath = "src-tauri/tauri.conf.json"
+        if (Test-Path $configPath) {
+            # Načtení souboru jako čistého textu
+            $content = Get-Content $configPath -Raw
+
+            # Bezpečná náhrada řádku s targets pomocí regulárního výrazu (zachová zbytek formátování i uvozovky)
+            if ($content -match '"targets":\s*(?:\[.*?\]|".*?")') {
+                # $content =$content -replace '"targets":\s*(?:\[.*?\]|".*?")', '"targets": ["deb", "rpm"]'
+            }
+
+            if ($content -match '"version":\s*"[^"]*?"') {
+                $content =$content -replace '"version":\s*"[^"]*?"', "`"version`": `"$inputVersion`""
+                Set-Content -Path $configPath -Value$content -NoNewline -Encoding utf8
+            }
         }
 
         $tagName = "v$inputVersion"
@@ -51,9 +59,9 @@ switch ($choice) {
 
         Write-Host "> Reverting bundle targets to all..."
         if (Test-Path $configPath) {
-            $json = Get-Content $configPath -Raw | ConvertFrom-Json
-            $json.bundle.targets = "all"
-            $json | ConvertTo-Json -Depth 10 | Set-Content $configPath
+            $content = Get-Content $configPath -Raw
+            $content = $content -replace '"targets":\s*(?:\[.*?\]|".*?")', '"targets": "all"'
+            Set-Content -Path $configPath -Value $content -NoNewline -Encoding utf8
         }
     }
     "2" {
