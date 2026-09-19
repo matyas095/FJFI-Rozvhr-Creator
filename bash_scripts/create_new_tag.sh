@@ -32,7 +32,7 @@ fi
 
 case "$CHOICE" in
     1)
-        jq '.bundle.targets = ["deb", "rpm"]' src-tauri/tauri.conf.json > tmp.json && mv tmp.json src-tauri/tauri.conf.json
+        # jq '.bundle.targets = ["deb", "rpm"]' src-tauri/tauri.conf.json > tmp.json && mv tmp.json src-tauri/tauri.conf.json
 
         if ! INPUT_VERSION=$(whiptail --title "Create Tag" --inputbox "Enter version number (format X.X.X, e.g., 1.0.0):" 10 50 3>&1 1>&2 2>&3); then
             exit 0
@@ -43,6 +43,8 @@ case "$CHOICE" in
             exit 1
         fi
 
+        jq ".version = \"$INPUT_VERSION\"" src-tauri/tauri.conf.json > tmp.json && mv tmp.json src-tauri/tauri.conf.json
+        sed -i "s/^version\s*=\s*\".*\"/version = \"$INPUT_VERSION\"/" src-tauri/Cargo.toml
         TAG_NAME="v$INPUT_VERSION"
 
         if whiptail --title "Confirm Push" --yesno "Create and push tag '$TAG_NAME' to remote?" 10 50; then
@@ -52,7 +54,7 @@ case "$CHOICE" in
         fi
 
         echo "> Building for AppImage..."
-        jq '.bundle.targets = "all"' src-tauri/tauri.conf.json > tmp.json && mv tmp.json src-tauri/tauri.conf.json
+        # jq '.bundle.targets = "all"' src-tauri/tauri.conf.json > tmp.json && mv tmp.json src-tauri/tauri.conf.json
 
         source "$SCRIPT_DIR/build_signed.sh"
         ;;
