@@ -1,4 +1,3 @@
-#[cfg(debug_assertions)]
 use tauri::Manager;
 use crate::internal::asciicolors::AnsiColors;
 
