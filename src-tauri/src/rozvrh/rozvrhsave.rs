@@ -1,4 +1,17 @@
 use base64::Engine as _;
+use crate::managers::filesystem::get_saves_path;
+
+#[tauri::command]
+pub fn save_schedule_data(app_handle: tauri::AppHandle, schedule_json: String) -> Result<String, String> {
+    let saves_dir = get_saves_path(&app_handle)?;
+
+    let file_path = saves_dir.join("schedule.json");
+
+    std::fs::write(&file_path, schedule_json)
+        .map_err(|e| e.to_string())?;
+
+    Ok(format!("Successfully saved to {:?}", file_path))
+}
 
 #[tauri::command]
 pub fn save_div_screenshot(image_base64: String) -> Result<(), String> {

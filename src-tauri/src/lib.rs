@@ -1,9 +1,11 @@
 #[cfg(debug_assertions)]
 use tauri::Manager;
+use crate::internal::asciicolors::AnsiColors;
 
 pub mod img_manipulation;
 pub mod rozvrh;
 pub mod managers;
+pub mod internal;
 
 fn return_cargo_package_name() -> String { env!("CARGO_PKG_NAME").to_string() }
 fn return_cargo_version() -> String { env!("CARGO_PKG_VERSION").to_string() }
@@ -29,6 +31,22 @@ pub fn run() {
             // Silence the unused variable warning in release builds
             #[cfg(not(debug_assertions))]
             let _ = app;
+
+            let app_dir = app.path().app_data_dir().expect("failed to get app data directory");
+
+            let saves_dir = app_dir.join("saves");
+
+            if !saves_dir.exists() {
+                std::fs::create_dir_all(&saves_dir).expect("failed to create saves directory");
+            }
+
+            println!("{}{}[INFO]{} Saves directory initialized at: {:?}{}",
+                     AnsiColors::BOLD,
+                     AnsiColors::BRIGHT_GREEN,
+                     AnsiColors::RESET,
+                     saves_dir,
+                     AnsiColors::RESET
+            );
 
             Ok(())
         })
