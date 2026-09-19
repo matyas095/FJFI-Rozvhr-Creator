@@ -353,11 +353,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     async function saveDivAsSvg(divId, filename = "fjfi_rozvrh.svg") {
-        const container = document.getElementById('schedule-container');
+        const container = document.getElementById(divId);
         if (!container) return;
 
         try {
-            const dataUrl = await toSvg(container);
+            const dataUrl = await toSvg(container, {
+                quality: 1,
+                backgroundColor: '#ffffff',
+                pixelRatio: 2
+            });
 
             const invoke = window.__TAURI__?.core?.invoke;
             if (invoke) {
@@ -385,12 +389,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         await invoke('save_base64_image', {
             dataUrl: dataUrl,
-            filename: 'rozvrh.png',
+            filename: filename,
         });
-    }
+    };
 
     document.getElementById('download-rozvrh').addEventListener('click', () => {
         void saveDivAsPng("TEMPLATE_PRO_ROZVRHe");
+    });
+    document.getElementById('download-rozvrh-svg').addEventListener('click', () => {
+        void saveDivAsSvg("TEMPLATE_PRO_ROZVRHe");
     });
 
 });

@@ -364,7 +364,7 @@ textarea {
     box-sizing: border-box;
 }
 
-#download-json, #download-rozvrh {
+#download-json, #download-rozvrh, #download-rozvrh-svg {
     width: 100%;
     padding: 10px;
     background: var(--navy-light);
