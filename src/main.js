@@ -65,6 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
     void handleCheckForUpdates();
 
     const fileInput = document.getElementById('file-input');
+    const fileChosen = document.getElementById('file-chosen');
     const reservationForm = document.getElementById('reservation-form');
 
     const startTimeSelect = document.getElementById('timeStart');
@@ -85,7 +86,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (fileInput) {
         fileInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
-            if (!file) return;
+            if (!file) return fileChosen.textContent = "Nebyl vybrán žádný .json";
+            fileChosen.textContent = file.name;
 
             const reader = new FileReader();
             reader.onload = (event) => {

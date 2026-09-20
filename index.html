@@ -13,9 +13,13 @@
         <main>
             <aside>
                 <section id="input-section">
-                    <h3>Data Input</h3>
-                    <!-- <label for="json-input"></label><textarea id="json-input" placeholder="Paste JSON..."></textarea> -->
-                    <input type="file" id="file-input" accept=".json">
+                    <h3>JSON Data Vstup</h3>
+
+                    <input type="file" id="file-input" accept=".json" style="display: none;">
+
+                    <label for="file-input" class="custom-file-btn">Vyber .json</label>
+
+                    <span id="file-chosen">Žadný .json nebyl zaznamenán</span>
                 </section>
             </aside>
             <section id="content-area">

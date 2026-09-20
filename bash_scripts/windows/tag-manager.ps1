@@ -32,22 +32,24 @@ switch ($choice) {
             exit 1
         }
 
-        $configPath = "src-tauri/tauri.conf.json"
-        if (Test-Path $configPath) {
-            # Načtení souboru jako čistého textu
-            $content = Get-Content $configPath -Raw
+        <#
+            $configPath = "src-tauri/tauri.conf.json"
+            if (Test-Path $configPath) {
+                # Načtení souboru jako čistého textu
+                $content = Get-Content $configPath -Raw
 
-            # Bezpečná náhrada řádku s targets pomocí regulárního výrazu (zachová zbytek formátování i uvozovky)
-            if ($content -match '"targets":\s*(?:\[.*?\]|".*?")') {
-                # $content =$content -replace '"targets":\s*(?:\[.*?\]|".*?")', '"targets": ["deb", "rpm"]'
+                # Bezpečná náhrada řádku s targets pomocí regulárního výrazu (zachová zbytek formátování i uvozovky)
+                if ($content -match '"targets":\s*(?:\[.*?\]|".*?")') {
+                    # $content =$content -replace '"targets":\s*(?:\[.*?\]|".*?")', '"targets": ["deb", "rpm"]'
+                }
+
+                if ($content -match '"version":\s*"[^"]*?"') {
+                    $content =$content -replace '"version":\s*"[^"]*?"', "`"version`": `"$inputVersion`""
+
+                    [System.IO.File]::WriteAllText((Resolve-Path $configPath),$content, (New-Object System.Text.UTF8Encoding $false))
+                }
             }
-
-            if ($content -match '"version":\s*"[^"]*?"') {
-                $content =$content -replace '"version":\s*"[^"]*?"', "`"version`": `"$inputVersion`""
-
-                [System.IO.File]::WriteAllText((Resolve-Path $configPath),$content, (New-Object System.Text.UTF8Encoding $false))
-            }
-        }
+        #>
 
         $tagName = "v$inputVersion"
         $confirm = Read-Host "Create and push tag '$tagName' to remote? (y/N)"
@@ -59,11 +61,13 @@ switch ($choice) {
         }
 
         Write-Host "> Reverting bundle targets to all..."
-        if (Test-Path $configPath) {
-            $content = Get-Content $configPath -Raw
-            $content = $content -replace '"targets":\s*(?:\[.*?\]|".*?")', '"targets": "all"'
-            Set-Content -Path $configPath -Value $content -NoNewline -Encoding utf8
-        }
+        <#
+            if (Test-Path $configPath) {
+                $content = Get-Content $configPath -Raw
+                $content = $content -replace '"targets":\s*(?:\[.*?\]|".*?")', '"targets": "all"'
+                Set-Content -Path $configPath -Value $content -NoNewline -Encoding utf8
+            }
+        #>
     }
     "2" {
         git fetch --tags 2>&1 | Out-Null
