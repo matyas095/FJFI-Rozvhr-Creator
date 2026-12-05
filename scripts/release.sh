@@ -14,7 +14,9 @@
 #   Windows: the same in Git Bash, or scripts\release.cmd / scripts\release.ps1 0.2.0 --dry-run
 #
 # The built apps always get the version from the tag, with or without --bump.
-# --sign: downloads the release's files, writes SHA256SUMS, signs it with your GPG key (SHA256SUMS.asc; the key
+# The release is created as a DRAFT: check the files and publish it on GitHub (Releases → Edit → Publish release).
+# A release that is already published stays published.
+# --sign: (publish the draft first) downloads the release's files, writes SHA256SUMS, signs it with your GPG key (SHA256SUMS.asc; the key
 # stays on this computer — GPG_KEY=<fingerprint> picks one, else your default key) and uploads both with the public
 # key. Needs gpg and gh (logged in). Windows apps stay unsigned (SmartScreen: More info → Run anyway); macOS apps
 # are signed ad hoc (tauri.conf.json), not notarized.
@@ -94,6 +96,9 @@ sign_release() {
     local key dir
     key="$(signing_key)"
     dir="$(mktemp -d)"
+    if [[ "$(gh api "repos/$SLUG/releases" --paginate --jq ".[] | select(.tag_name == \"$TAG\") | .draft" 2>/dev/null | head -n1)" == "true" ]]; then
+        fail "$TAG is still a draft — publish it at $URL/releases (Edit → Publish release), then run: scripts/release.sh $VERSION --sign"
+    fi
     echo "Downloading the files of $TAG from $SLUG …"
     gh release download "$TAG" --repo "$SLUG" --dir "$dir" || { rm -rf "$dir"; fail "could not download release $TAG (is it built and published?)"; }
     echo "Signing with GPG key $key"
@@ -187,7 +192,8 @@ if [[ $DRY == 1 ]]; then
     if [[ "$VERSION" == *-* && ! "${VERSION#*-}" =~ ^[0-9]+$ ]]; then
         echo "  ✗ Windows: the .msi build fails with the label '-${VERSION#*-}' — use a number (e.g. ${VERSION%%-*}-1)"
     fi
-    echo "  It would appear at $URL/releases/tag/$TAG (the build at $URL/actions, about 15 minutes)"
+    echo "  It would be created as a DRAFT at $URL/releases — you publish it after checking the files"
+    echo "  Build progress: $URL/actions (about 15 minutes)"
     echo "  Signing: Windows unsigned; macOS ad hoc (not notarized)$( [[ $SIGN == 1 ]] && echo "; SHA256SUMS + GPG signature after the build (--sign)" || echo "; add --sign for SHA256SUMS + a GPG signature" )"
 
     if [[ $SIGN == 1 ]]; then
@@ -252,8 +258,8 @@ echo
 [[ $DRY == 1 ]] && { echo "(dry run — nothing was tagged or pushed)"; exit 0; }
 echo "Pushed $TAG. The apps are being built — follow it at:"
 echo "  $URL/actions"
-echo "and download them (about 15 minutes later) at:"
-echo "  $URL/releases/tag/$TAG"
+echo "The release is a DRAFT: when the build is done, check it and publish it (Edit → Publish release) at:"
+echo "  $URL/releases"
 
 if [[ $SIGN == 1 ]]; then
     # wait for the build of this tag, then sign what it published

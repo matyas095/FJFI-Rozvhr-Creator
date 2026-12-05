@@ -1,6 +1,9 @@
 # Builds the app for Windows, Linux and macOS and publishes a GitHub release when a version tag (v1.2.3) is
 # pushed — create and push the tag with scripts/release.sh. The version of the app is taken from the tag.
-name: Release
+name: Tag Release
+
+# the title of each run in the Actions list: "Tag Release v0.2.0"
+run-name: Tag Release ${{ github.event.inputs.tag || github.ref_name }}
 
 on:
   push:
@@ -86,6 +89,20 @@ jobs:
             console.log(`version ${v} → package.json, tauri.conf.json, Cargo.toml`);
           '
 
+      # A new release is created as a DRAFT and goes public only when you publish it on GitHub (Releases → Edit →
+      # Publish release). A release that is already public stays public (e.g. when rebuilding a tag).
+      - name: Draft unless the release is already published
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "$TAG is already published: it stays published"
+            echo "RELEASE_DRAFT=false" >> "$GITHUB_ENV"
+          else
+            echo "RELEASE_DRAFT=true" >> "$GITHUB_ENV"
+          fi
+
       - name: Linux dependencies
         if: runner.os == 'Linux'
         run: |
@@ -137,7 +154,7 @@ jobs:
             When `SHA256SUMS` and `SHA256SUMS.asc` are attached, check a download with GPG:
             `gpg --import fjfi-rozvrh-creator-signing-key.asc` (once), then
             `gpg --verify SHA256SUMS.asc SHA256SUMS` and `sha256sum --ignore-missing -c SHA256SUMS`.
-          releaseDraft: false
+          releaseDraft: ${{ env.RELEASE_DRAFT == 'true' }}
           prerelease: ${{ contains(env.TAG, '-') }}
           args: ${{ matrix.args }}
           # one name scheme for every file, sorted by system (see `asset` above); [setup] = "-setup" for the .exe
