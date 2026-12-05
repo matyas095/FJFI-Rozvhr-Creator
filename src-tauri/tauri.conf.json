@@ -25,9 +25,7 @@
           "'self'"
         ],
         "script-src": [
-          "'self'",
-          "'unsafe-eval'",
-          "https://cdnjs.cloudflare.com"
+          "'self'"
         ],
         "style-src": [
           "'self'",
@@ -36,14 +34,13 @@
         "img-src": [
           "'self'",
           "data:",
-          "https://rozvrh.fjfi.cvut.cz"
+          "blob:"
         ],
         "connect-src": [
           "'self'",
           "ipc:",
           "http://ipc.localhost",
-          "https://api.example.com",
-          "https://rozvrh.fjfi.cvut.cz"
+          "https://api.github.com"
         ]
       }
     }
@@ -57,6 +54,9 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "macOS": {
+      "signingIdentity": "-"
+    }
   }
 }

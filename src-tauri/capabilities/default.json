@@ -8,11 +8,9 @@
   "permissions": [
     "core:default",
     "opener:default",
-    "dialog:default",
-    "dialog:allow-message",
-    "dialog:allow-ask",
-    "dialog:allow-confirm",
-    "fs:default",
-    "fs:allow-write-text-file"
+    "dialog:allow-save",
+    "dialog:allow-open",
+    "fs:allow-write-text-file",
+    "fs:allow-write-file"
   ]
 }

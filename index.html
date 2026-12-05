@@ -1,56 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="cs">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Rozvrh Creator FJFI</title>
 
         <link rel="stylesheet" href="/src/index.css"/>
 
         <script type="module" src="/src/main.js" defer></script>
     </head>
     <body>
-        <header><h1>Tvoření rozvrhu</h1></header>
-        <main>
-            <aside>
-                <section id="input-section">
-                    <h3>JSON Data Vstup</h3>
-
-                    <input type="file" id="file-input" accept=".json" style="display: none;">
-
-                    <label for="file-input" class="custom-file-btn">Vyber .json</label>
-
-                    <span id="file-chosen">Žadný .json nebyl zaznamenán</span>
-                </section>
-            </aside>
-            <section id="content-area">
-                <h3>Náhled rozvrhu</h3>
-                <div id="image-gallery">
-                    <div class="image-wrapper">
-                        <p class="image-label">Template pro rozvrh</p>
-                        <div class="canvas-container" id="TEMPLATE_PRO_ROZVRHe">
-                            <img id="display-image" src="/src/assets/rozvrh_temp.png" alt="Default">
-                            <!-- <div id="highlight-rect" class="overlay-rect"></div> -->
-                        </div>
-                    </div>
+        <header class="topbar">
+            <div class="brand">
+                <span class="logo">📅</span>
+                <div>
+                    <h1>Rozvrh Creator</h1>
+                    <p>FJFI ČVUT · tvorba rozvrhu pro Discord bota</p>
                 </div>
-                <div id="button-scroll-list" class="scroll-container"></div>
-            </section>
+            </div>
+            <div class="import">
+                <input type="file" id="file-input" accept=".json" hidden>
+                <label for="file-input" class="btn btn-ghost custom-file-btn">⭳ Načíst .json</label>
+                <span id="file-chosen">Žádný soubor</span>
+            </div>
+        </header>
 
-            <div class="main-wrapper">
-                <section id="form-section">
-                    <h3>Zápis nového předmětu</h3>
+        <main class="layout">
+            <aside class="side">
+                <section class="card" id="form-section">
+                    <h3>Nový předmět</h3>
                     <form id="reservation-form">
-                        <label for="name">Zkratka předmětu:</label>
-                        <input type="text" id="name" name="name" autocomplete="off" required>
-
-                        <label for="teacher">Vyučující:</label>
-                        <input type="text" id="teacher" name="teacher" autocomplete="off" required>
-
-                        <label for="room">Místnost:</label>
-                        <input type="text" id="room" name="room" autocomplete="off" required>
-
-                        <label for="katedra">Katedra:</label>
-                        <select id="katedra" name="katedra">
+                        <div class="field">
+                            <label for="name">Zkratka předmětu</label>
+                            <input type="text" id="name" name="name" autocomplete="off" placeholder="např. MAN2cv" required>
+                        </div>
+                        <div class="row">
+                            <div class="field">
+                                <label for="teacher">Vyučující</label>
+                                <input type="text" id="teacher" name="teacher" autocomplete="off" required>
+                            </div>
+                            <div class="field">
+                                <label for="room">Místnost</label>
+                                <input type="text" id="room" name="room" autocomplete="off" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="field">
+                                <label for="katedra">Katedra</label>
+                                <select id="katedra" name="katedra">
                             <option value="KM">KM</option>
                             <option value="KF">KF</option>
                             <option value="KSI">KSI</option>
@@ -63,41 +60,84 @@
 
                             <option value="any">any</option>
                         </select>
-
-                        <label for="day">Den:</label>
-                        <select id="day" name="day">
+                            </div>
+                            <div class="field">
+                                <label for="day">Den</label>
+                                <select id="day" name="day">
                             <option value="monday">Pondělí</option>
                             <option value="tuesday">Úterý</option>
                             <option value="wednesday">Středa</option>
                             <option value="thursday">Čtvrtek</option>
                             <option value="friday">Pátek</option>
                         </select>
-
-                        <label for="timeStart">Začátek:</label>
-                        <select id="timeStart" name="timeStart"></select>
-
-                        <label for="timeEnd">Konec:</label>
-                        <select id="timeEnd" name="timeEnd"></select>
-
-                        <p id="time-error" style="color: red; display: none; font-weight: bold;">
-                            vro špatný časový rozmezí, nemůže něco začít pozdějí než to skončí type shi
-                        </p>
-
-                        <label for="text-color">Barva textu zkratky předmětu:</label>
-                        <div class="color-picker-group">
-                            <input type="color" id="text-color" name="textColor" value="#000000">
-                            <button type="button" id="reset-color-btn">Reset</button>
+                            </div>
                         </div>
 
-                        <button type="submit" id="submit-btn" disabled>Zapsat</button>
+                        <div class="row">
+                            <div class="field">
+                                <label for="timeStart">Začátek</label>
+                                <div class="time">
+                                    <select id="timeStart" name="timeStart"></select>
+                                    <input type="number" id="minuteStart" name="minuteStart" min="0" max="59" step="1" value="0" title="minuta (0–59)">
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="timeEnd">Konec</label>
+                                <div class="time">
+                                    <select id="timeEnd" name="timeEnd"></select>
+                                    <input type="number" id="minuteEnd" name="minuteEnd" min="0" max="59" step="1" value="0" title="minuta (0–59)">
+                                </div>
+                            </div>
+                        </div>
+                        <p class="hint">Hodiny vyber ze seznamu, minuty zadej 0–59.</p>
+
+                        <p id="time-error" class="error" style="display: none;">
+                            Začátek musí být dřív než konec (nejpozději do 20:00).
+                        </p>
+
+                        <div class="field">
+                            <label for="text-color">Barva textu zkratky</label>
+                            <div class="color-picker-group">
+                                <input type="color" id="text-color" name="textColor" value="#000000">
+                                <button type="button" id="reset-color-btn" class="btn btn-ghost">Reset</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="submit-btn" class="btn btn-primary" disabled>＋ Zapsat předmět</button>
                     </form>
                 </section>
-                <section class="json-display">
-                    <h3>Aktuální data (JSON):</h3>
-                    <pre id="json-output">{}</pre>
-                    <button id="download-json">Stáhnout JSON</button>
-                    <button id="download-rozvrh">Stáhnout rozvrh .png</button>
-                    <button id="download-rozvrh-svg">Stáhnout rozvrh .svg</button>
+            </aside>
+
+            <div class="content">
+                <section class="card" id="content-area">
+                    <div class="card-head">
+                        <h3>Náhled rozvrhu</h3>
+                        <span class="hint">Kliknutím na předmět ho odstraníš</span>
+                    </div>
+                    <div id="image-gallery">
+                        <div class="image-wrapper">
+                            <div class="canvas-container" id="TEMPLATE_PRO_ROZVRHe">
+                                <img id="display-image" src="/src/assets/rozvrh_temp.png" alt="Rozvrh">
+                            </div>
+                        </div>
+                    </div>
+                    <div id="legend" class="legend"></div>
+                </section>
+
+                <section class="card json-display">
+                    <div class="card-head">
+                        <h3>Export</h3>
+                        <span id="count" class="badge">0 předmětů</span>
+                    </div>
+                    <div class="actions">
+                        <button id="download-json" class="btn btn-primary">⭳ JSON (pro bota)</button>
+                        <button id="download-rozvrh" class="btn btn-ghost">⭳ PNG</button>
+                        <button id="download-rozvrh-svg" class="btn btn-ghost">⭳ SVG</button>
+                    </div>
+                    <details>
+                        <summary>Zobrazit JSON</summary>
+                        <pre id="json-output">{}</pre>
+                    </details>
                 </section>
             </div>
         </main>

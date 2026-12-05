@@ -26,3 +26,18 @@ Hotové instalační balíčky pro váš operační systém naleznete v sekci [R
 ##  Licence
 
 Tento projekt je šířen pod licencí [MIT](LICENSE).
+## Spolupráce s Discord botem
+
+- `/rozvrh export id:<ID>` pošle tvůj rozvrh jako `.json` – otevři ho tlačítkem **Vyber .json**.
+- Z aplikace stáhni **JSON** a nahraj ho příkazem `/rozvrh upload`.
+- Platné hodnoty: den `monday`–`friday`, čas 8–20 (začátek před koncem).
+
+## Vydání nové verze
+
+```bash
+scripts/release.sh 0.2.0 --dry-run   # zkouška, nic se nezapíše
+scripts/release.sh 0.2.0 --bump      # zapíše verzi do package.json/tauri.conf.json/Cargo.toml, commit, tag, push
+scripts/release.sh 0.2.0 --sign      # po sestavení podepíše vydání GPG (SHA256SUMS.asc)
+```
+
+Windows: `scripts\release.cmd` nebo `scripts\release.ps1`. GitHub Actions (`.github/workflows/release.yml`) sestaví aplikace po pushi tagu `v*.*.*`.
