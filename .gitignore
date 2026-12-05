@@ -4,6 +4,5 @@ node_modules
 .idea
 .vscode
 target
-package-lock.json
 dist
 .git
